@@ -12,10 +12,16 @@
 #>
 
 #Requires -RunAsAdministrator
+param(
+    [Parameter(Mandatory = $true)]
+    [ValidateNotNullOrEmpty()]
+    [string]$AsRepAccount
+)
+
 Import-Module ActiveDirectory
 
-# 1. Enforce Kerberos Pre-Authentication on legacy_batch
-Set-ADAccountControl -Identity "legacy_batch" -DoesNotRequirePreAuth $false
+# 1. Enforce Kerberos Pre-Authentication on the designated lab account
+Set-ADAccountControl -Identity $AsRepAccount -DoesNotRequirePreAuth $false
 
 # 2. Enforce AES128/AES256 encryption (value 24) on all SPN-enabled user accounts
 Get-ADUser -Filter { ServicePrincipalName -like "*" } | ForEach-Object {
